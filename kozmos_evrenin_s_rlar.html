@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KOZMOS — Evrenin Sırları</title>
+  <meta name="description" content="Evrenin en büyük sırlarını keşfedin: Kara delikler, zamanın bükülmesi, uzay yolculuğu hesaplayıcısı ve mini uzay testi." />
+
+  <!-- Google Fonts: Türkçe karakter destekli modern tipografi -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            display: ['"Space Grotesk"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            space: {
+              950: '#050816',
+              900: '#0a0f2c',
+              800: '#11183d',
+            },
+            neon: {
+              indigo: '#6366f1',
+              violet: '#8b5cf6',
+              cyan: '#22d3ee',
+            }
+          },
+          animation: {
+            'spin-slow': 'spin 28s linear infinite',
+            'spin-reverse': 'spin 20s linear infinite reverse',
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-glow': 'pulseGlow 4s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-14px)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: '0.55', transform: 'scale(1)' },
+              '50%': { opacity: '0.9', transform: 'scale(1.06)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Temel uzay teması ve özel kaydırma çubuğu */
+    body {
+      background-color: #050816;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism kart stili */
+    .glass {
+      background: rgba(17, 24, 61, 0.42);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(20, 28, 68, 0.55), rgba(9, 13, 35, 0.65));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(139, 92, 246, 0.16);
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(34, 211, 238, 0.45);
+      transform: translateY(-6px);
+      box-shadow: 0 18px 40px -12px rgba(99, 102, 241, 0.35), 0 0 24px rgba(34, 211, 238, 0.15);
+    }
+
+    /* Metin gradyanı */
+    .text-gradient {
+      background: linear-gradient(135deg, #ffffff 0%, #c4b5fd 45%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Dönen soyut gezegen */
+    .planet-core {
+      background: radial-gradient(circle at 30% 30%, #22d3ee 0%, #6366f1 35%, #312e81 68%, #050816 100%);
+      box-shadow:
+        inset -18px -18px 42px rgba(5, 8, 22, 0.9),
+        inset 10px 10px 26px rgba(34, 211, 238, 0.55),
+        0 0 70px rgba(99, 102, 241, 0.45),
+        0 0 130px rgba(139, 92, 246, 0.25);
+    }
+
+    .orbit-ring {
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-top-color: rgba(139, 92, 246, 0.8);
+      border-right-color: rgba(34, 211, 238, 0.7);
+    }
+
+    /* Modal animasyonu */
+    .modal-enter {
+      animation: modalFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: scale(0.94) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Özel scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #050816; }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #6366f1, #22d3ee);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-neon-indigo/40 selection:text-white">
+
+  <!-- Arka Plan Starfield Canvas -->
+  <canvas id="starfield" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Dekoratif Nebula Işımaları -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div class="absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full bg-indigo-600/20 blur-[130px] animate-pulse-glow"></div>
+    <div class="absolute top-1/3 -right-40 w-[480px] h-[480px] rounded-full bg-violet-600/18 blur-[130px] animate-pulse-glow" style="animation-delay: 1.5s;"></div>
+    <div class="absolute -bottom-40 left-1/3 w-[560px] h-[560px] rounded-full bg-cyan-500/12 blur-[140px] animate-pulse-glow" style="animation-delay: 2.5s;"></div>
+  </div>
+
+  <!-- 1. ÜST MENÜ (SABİT NAVBAR) -->
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-40 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mt-3 sm:mt-4 glass rounded-2xl px-4 sm:px-6 h-16 flex items-center justify-between border border-white/10">
+        <!-- Logo -->
+        <a href="#kesfet" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition-transform">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-28 12 12)"></ellipse>
+            </svg>
+          </div>
+          <span class="font-display font-bold text-xl tracking-wider text-white">KOZMOS</span>
+        </a>
+
+        <!-- Masaüstü Bağlantılar -->
+        <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+          <a href="#kesfet" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">Keşfet</a>
+          <a href="#bes-buyuk-sir" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">5 Büyük Sır</a>
+          <a href="#hesaplayici" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">Hesaplayıcı</a>
+          <a href="#mini-test" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">Mini Test</a>
+          <a href="#iletisim" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-white/5 transition-colors">İletişim</a>
+        </nav>
+
+        <!-- Masaüstü CTA -->
+        <div class="hidden md:flex">
+          <a href="#hesaplayici" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-500 hover:shadow-lg hover:shadow-cyan-500/25 transition-all">
+            Yolculuk Planla
+          </a>
+        </div>
+
+        <!-- Mobil Hamburger Butonu -->
+        <button id="mobile-menu-btn" type="button" aria-label="Menüyü Aç/Kapat" class="md:hidden p-2.5 rounded-xl text-slate-200 hover:bg-white/10 transition-colors">
+          <svg id="icon-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+          <svg id="icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobil Açılır Menü -->
+      <div id="mobile-menu" class="hidden md:hidden mt-2 glass rounded-2xl p-3 border border-white/10 space-y-1">
+        <a href="#kesfet" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 font-medium">Keşfet</a>
+        <a href="#bes-buyuk-sir" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 font-medium">5 Büyük Sır</a>
+        <a href="#hesaplayici" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 font-medium">Hesaplayıcı</a>
+        <a href="#mini-test" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 font-medium">Mini Test</a>
+        <a href="#iletisim" class="mobile-link block px-4 py-3 rounded-xl text-slate-200 hover:bg-white/10 font-medium">İletişim</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- 2. HERO BÖLÜMÜ -->
+    <section id="kesfet" class="min-h-screen flex items-center pt-28 pb-16 px-4 sm:px-6 lg:px-8 relative">
+      <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+        <!-- Sol İçerik -->
+        <div class="lg:col-span-7 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass border border-cyan-400/30 text-cyan-300 text-xs sm:text-sm font-medium mb-6">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+            Etkileşimli Uzay ve Bilim Platformu
+          </div>
+
+          <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl xl:text-7xl leading-[1.08] tracking-tight text-gradient mb-6">
+            Evrenin En Büyük Sırlarını Keşfet
+          </h1>
+
+          <p class="text-slate-300 text-base sm:text-lg lg:text-xl max-w-2xl mx-auto lg:mx-0 leading-relaxed mb-9">
+            Kara deliklerin zamanı büken doğasından milyarlarca ışık yılı ötedeki galaksilere uzanan büyüleyici bir yolculuğa çıkın. Bilgilerinizi test edin ve ışık hızında seyahat sürelerini hesaplayın.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+            <a href="#bes-buyuk-sir" class="w-full sm:w-auto px-7 py-4 rounded-2xl font-semibold text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-500 hover:shadow-[0_0_32px_rgba(34,211,238,0.4)] hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2">
+              <span>Keşfe Başla</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+              </svg>
+            </a>
+            <a href="#hesaplayici" class="w-full sm:w-auto px-7 py-4 rounded-2xl font-semibold text-slate-100 glass border border-white/15 hover:border-cyan-400/50 hover:bg-white/10 hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2">
+              <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>
+              <span>Işık Hızı Hesaplayıcı</span>
+            </a>
+          </div>
+
+          <!-- Kısa İstatistikler -->
+          <div class="grid grid-cols-3 gap-4 mt-12 pt-8 border-t border-white/10 max-w-lg mx-auto lg:mx-0">
+            <div>
+              <div class="font-display font-bold text-2xl sm:text-3xl text-white">13.8 Mlr</div>
+              <div class="text-xs sm:text-sm text-slate-400 mt-0.5">Evrenin Yaşı (Yıl)</div>
+            </div>
+            <div>
+              <div class="font-display font-bold text-2xl sm:text-3xl text-cyan-400">2 Trly+</div>
+              <div class="text-xs sm:text-sm text-slate-400 mt-0.5">Tahmini Galaksi</div>
+            </div>
+            <div>
+              <div class="font-display font-bold text-2xl sm:text-3xl text-violet-400">299.792</div>
+              <div class="text-xs sm:text-sm text-slate-400 mt-0.5">Işık Hızı (km/sn)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sağ Görsel: CSS ile Dönen Soyut Gezegen ve Yörüngeler -->
+        <div class="lg:col-span-5 flex items-center justify-center relative py-6">
+          <div class="relative w-64 h-64 sm:w-80 sm:h-80 lg:w-96 lg:h-96 flex items-center justify-center animate-float">
+            <!-- Dış yörünge -->
+            <div class="absolute inset-0 rounded-full orbit-ring animate-spin-slow">
+              <div class="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-cyan-400 shadow-[0_0_16px_#22d3ee]"></div>
+            </div>
+            <!-- Orta eğik yörünge -->
+            <div class="absolute inset-5 sm:inset-7 rounded-full border border-indigo-400/35 animate-spin-reverse" style="transform: rotateX(65deg);">
+              <div class="absolute bottom-2 right-2 w-3.5 h-3.5 rounded-full bg-violet-400 shadow-[0_0_14px_#8b5cf6]"></div>
+            </div>
+            <!-- İç halka -->
+            <div class="absolute inset-10 sm:inset-14 rounded-full border border-dashed border-white/20 animate-spin-slow"></div>
+            <!-- Gezegen çekirdeği -->
+            <div class="relative w-36 h-36 sm:w-44 sm:h-44 lg:w-52 lg:h-52 rounded-full planet-core overflow-hidden">
+              <div class="absolute inset-0 opacity-30 bg-[radial-gradient(ellipse_at_25%_35%,rgba(255,255,255,0.6),transparent_45%)]"></div>
+              <div class="absolute -bottom-6 -right-6 w-28 h-28 rounded-full bg-indigo-950/60 blur-md"></div>
+            </div>
+            <!-- Satürn benzeri halka -->
+            <div class="absolute w-72 h-20 sm:w-96 sm:h-24 rounded-full border-2 border-cyan-300/35 pointer-events-none" style="transform: rotate(-18deg); box-shadow: 0 0 25px rgba(34,211,238,0.18);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aşağı Kaydırma Göstergesi -->
+      <a href="#bes-buyuk-sir" aria-label="Aşağı kaydır" class="hidden sm:flex flex-col items-center gap-2 absolute bottom-6 left-1/2 -translate-x-1/2 text-slate-400 hover:text-cyan-400 transition-colors">
+        <span class="text-xs tracking-widest uppercase">Keşfetmek için kaydır</span>
+        <div class="w-6 h-10 rounded-full border border-white/25 flex justify-center p-1.5">
+          <div class="w-1.5 h-2.5 rounded-full bg-cyan-400 animate-bounce"></div>
+        </div>
+      </a>
+    </section>
+
+    <!-- 3. EN ÇOK MERAK EDİLEN 5 UZAY KONUSU -->
+    <section id="bes-buyuk-sir" class="py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <span class="text-cyan-400 text-sm font-semibold tracking-wider uppercase">Kozmik Gizemler</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white mt-2 mb-4">
+            En Çok Merak Edilen 5 Uzay Konusu
+          </h2>
+          <p class="text-slate-400 text-base sm:text-lg">
+            Detayları, ilginç gerçekleri ve anahtar verileri incelemek için herhangi bir karta tıklayın.
+          </p>
+        </div>
+
+        <!-- Kart Grid -->
+        <div id="topics-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- JS ile dinamik olarak oluşturulur -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ETKİLEŞİMLİ UZAY YOLCULUĞU HESAPLAYICI -->
+    <section id="hesaplayici" class="py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="text-violet-400 text-sm font-semibold tracking-wider uppercase">İnteraktif Simülasyon</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white mt-2 mb-4">
+            Uzay Yolculuğu Hesaplayıcı
+          </h2>
+          <p class="text-slate-400 text-base sm:text-lg">
+            Hedefinizi ve ulaşım aracınızı seçin; Dünya'dan oraya ulaşmanın ne kadar süreceğini anında görün.
+          </p>
+        </div>
+
+        <div class="glass rounded-3xl p-6 sm:p-8 lg:p-10 border border-white/10">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <!-- Hedef Seçimi -->
+            <div>
+              <label for="calc-target" class="block text-sm font-medium text-slate-300 mb-2">Hedef Gök Cismi</label>
+              <select id="calc-target" class="w-full rounded-2xl bg-space-950/80 border border-white/15 text-white px-4 py-3.5 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 transition-all cursor-pointer">
+                <option value="moon">Ay (384.400 km)</option>
+                <option value="mars" selected>Mars (225 milyon km - ort.)</option>
+                <option value="sun">Güneş (149,6 milyon km)</option>
+                <option value="jupiter">Jüpiter (778 milyon km - ort.)</option>
+                <option value="proxima">Proxima Centauri (4,24 ışık yılı)</option>
+                <option value="andromeda">Andromeda Galaksisi (2,537 milyon ışık yılı)</option>
+              </select>
+            </div>
+
+            <!-- Hız / Araç Seçimi -->
+            <div>
+              <label for="calc-vehicle" class="block text-sm font-medium text-slate-300 mb-2">Araç ve Hız Seçimi</label>
+              <select id="calc-vehicle" class="w-full rounded-2xl bg-space-950/80 border border-white/15 text-white px-4 py-3.5 focus:outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-400/20 transition-all cursor-pointer">
+                <option value="car">Araba — 100 km/sa</option>
+                <option value="plane">Yolcu Uçağı — 900 km/sa</option>
+                <option value="probe" selected>Uzay Sondası — 60.000 km/sa</option>
+                <option value="light">Işık Hızı — 299.792 km/sn</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Sonuç Alanı -->
+          <div class="rounded-2xl bg-gradient-to-br from-indigo-950/70 via-space-950/80 to-cyan-950/40 border border-cyan-400/25 p-6 sm:p-8 text-center">
+            <div class="text-xs sm:text-sm uppercase tracking-widest text-cyan-300 font-semibold mb-2">Tahmini Yolculuk Süresi</div>
+            <div id="calc-result" class="font-display font-bold text-3xl sm:text-5xl text-white tracking-tight my-2">
+              —
+            </div>
+            <p id="calc-summary" class="text-slate-300 text-sm sm:text-base mt-3 max-w-xl mx-auto">
+              —
+            </p>
+
+            <!-- Görsel Mesafe Çubuğu -->
+            <div class="mt-8 text-left">
+              <div class="flex justify-between text-xs text-slate-400 mb-2">
+                <span>🌍 Dünya</span>
+                <span id="calc-bar-label" class="text-cyan-300 font-medium">Mesafe Ölçeği</span>
+                <span id="calc-bar-target">🚀 Hedef</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-white/10 overflow-hidden p-0.5">
+                <div id="calc-bar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400 transition-all duration-700" style="width: 30%;"></div>
+              </div>
+              <div id="calc-distance-exact" class="text-xs text-slate-400 mt-2 text-center"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. BİLGİNİ TEST ET (MİNİ UZAY TESTİ) -->
+    <section id="mini-test" class="py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-12">
+          <span class="text-cyan-400 text-sm font-semibold tracking-wider uppercase">Bilgini Ölç</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white mt-2 mb-4">
+            Mini Uzay Testi
+          </h2>
+          <p class="text-slate-400 text-base sm:text-lg">
+            5 soruluk etkileşimli test ile kozmik bilginizi sınayın.
+          </p>
+        </div>
+
+        <div class="glass rounded-3xl p-6 sm:p-8 lg:p-10 border border-white/10">
+          <!-- Quiz Aktif Ekranı -->
+          <div id="quiz-active">
+            <!-- İlerleme Çubuğu -->
+            <div class="flex items-center justify-between text-sm text-slate-300 mb-2">
+              <span id="quiz-counter" class="font-medium text-cyan-300">Soru 1 / 5</span>
+              <span id="quiz-score-live" class="font-medium">Puan: 0</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden mb-8">
+              <div id="quiz-progress" class="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all duration-500" style="width: 20%;"></div>
+            </div>
+
+            <!-- Soru Metni -->
+            <h3 id="quiz-question" class="font-display font-semibold text-xl sm:text-2xl text-white leading-snug mb-6">
+              Soru yükleniyor...
+            </h3>
+
+            <!-- Seçenekler -->
+            <div id="quiz-options" class="space-y-3"></div>
+
+            <!-- Geri Bildirim Alanı -->
+            <div id="quiz-feedback" class="hidden mt-6 p-4 rounded-2xl text-sm sm:text-base leading-relaxed border"></div>
+
+            <!-- Sonraki Soru Butonu -->
+            <div class="mt-6 flex justify-end">
+              <button id="quiz-next-btn" type="button" class="hidden px-6 py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-indigo-600 to-cyan-500 hover:shadow-lg hover:shadow-cyan-500/25 transition-all">
+                Sonraki Soru →
+              </button>
+            </div>
+          </div>
+
+          <!-- Quiz Final Ekranı -->
+          <div id="quiz-result" class="hidden text-center py-6">
+            <div id="quiz-badge" class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 flex items-center justify-center text-4xl shadow-lg shadow-indigo-500/30 mb-6">
+              🚀
+            </div>
+            <h3 class="font-display font-bold text-3xl text-white mb-2">Test Tamamlandı!</h3>
+            <p id="quiz-final-score" class="text-cyan-300 font-semibold text-xl mb-3">5 üzerinden 0 doğru</p>
+            <p id="quiz-final-msg" class="text-slate-300 max-w-md mx-auto mb-8"></p>
+            <button id="quiz-restart-btn" type="button" class="px-7 py-3.5 rounded-2xl font-semibold text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-500 hover:shadow-lg hover:shadow-cyan-500/30 transition-all">
+              Tekrar Dene
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. İLETİŞİM / ÖNERİ GÖNDER -->
+    <section id="iletisim" class="py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-12">
+          <span class="text-violet-400 text-sm font-semibold tracking-wider uppercase">Bize Ulaşın</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white mt-2 mb-4">
+            İletişim & Öneri Gönder
+          </h2>
+          <p class="text-slate-400 text-base sm:text-lg">
+            Merak ettiğiniz bir uzay sorusu veya site için bir öneriniz mi var? Mesajınızı bırakın.
+          </p>
+        </div>
+
+        <div class="glass rounded-3xl p-6 sm:p-8 lg:p-10 border border-white/10">
+          <form id="contact-form" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label for="contact-name" class="block text-sm font-medium text-slate-300 mb-2">Adınız</label>
+                <input id="contact-name" type="text" required placeholder="Örn: Deniz Yılmaz"
+                  class="w-full rounded-2xl bg-space-950/80 border border-white/15 text-white placeholder-slate-500 px-4 py-3.5 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 transition-all" />
+              </div>
+              <div>
+                <label for="contact-email" class="block text-sm font-medium text-slate-300 mb-2">E-posta Adresiniz</label>
+                <input id="contact-email" type="email" required placeholder="ornek@eposta.com"
+                  class="w-full rounded-2xl bg-space-950/80 border border-white/15 text-white placeholder-slate-500 px-4 py-3.5 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 transition-all" />
+              </div>
+            </div>
+
+            <div>
+              <label for="contact-message" class="block text-sm font-medium text-slate-300 mb-2">Merak Ettiğiniz Uzay Sorusu / Mesajınız</label>
+              <textarea id="contact-message" rows="4" required placeholder="Kara deliklerin içine düşersek ne olur?"
+                class="w-full rounded-2xl bg-space-950/80 border border-white/15 text-white placeholder-slate-500 px-4 py-3.5 focus:outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-400/20 transition-all resize-none"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-4 rounded-2xl font-semibold text-white bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-500 hover:shadow-[0_0_28px_rgba(99,102,241,0.45)] transition-all">
+              Mesajı Gönder
+            </button>
+          </form>
+
+          <!-- Başarı Mesajı -->
+          <div id="contact-success" class="hidden mt-6 p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-center text-sm sm:text-base">
+            ✅ Teşekkürler! Mesajınız ve uzay sorunuz başarıyla alındı. En kısa sürede inceleyeceğiz.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 7. ALT BİLGİ (FOOTER) -->
+  <footer class="relative z-10 border-t border-white/10 bg-space-950/70 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center">
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-28 12 12)"></ellipse>
+          </svg>
+        </div>
+        <span class="font-display font-bold tracking-wider text-white">KOZMOS</span>
+        <span class="text-slate-500 text-sm">— © 2026 Tüm hakları saklıdır.</span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-4 text-sm text-slate-400">
+        <a href="#kesfet" class="hover:text-cyan-400 transition-colors">Keşfet</a>
+        <a href="#bes-buyuk-sir" class="hover:text-cyan-400 transition-colors">5 Büyük Sır</a>
+        <a href="#hesaplayici" class="hover:text-cyan-400 transition-colors">Hesaplayıcı</a>
+        <a href="#mini-test" class="hover:text-cyan-400 transition-colors">Mini Test</a>
+        <a href="#iletisim" class="hover:text-cyan-400 transition-colors">İletişim</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- KONU DETAY MODALI -->
+  <div id="topic-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="modal-enter relative w-full max-w-2xl glass rounded-3xl border border-cyan-400/30 p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-2xl">
+      <!-- Kapat Butonu -->
+      <button id="modal-close-btn" type="button" aria-label="Kapat" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <div id="modal-icon" class="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl mb-5 border border-white/15"></div>
+      <h3 id="modal-title" class="font-display font-bold text-2xl sm:text-3xl text-white mb-2"></h3>
+      <p id="modal-subtitle" class="text-cyan-300 text-sm sm:text-base font-medium mb-5"></p>
+      <p id="modal-description" class="text-slate-200 leading-relaxed mb-6 text-sm sm:text-base"></p>
+
+      <!-- İlginç Gerçek -->
+      <div class="rounded-2xl bg-indigo-500/15 border border-indigo-400/30 p-4 sm:p-5 mb-6">
+        <div class="text-xs font-bold uppercase tracking-wider text-indigo-300 mb-1.5">✨ İlginç Gerçek</div>
+        <p id="modal-fact" class="text-slate-200 text-sm sm:text-base leading-relaxed"></p>
+      </div>
+
+      <!-- Anahtar Sayılar -->
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Anahtar Sayılar</div>
+        <div id="modal-stats" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT: Tüm Etkileşimler -->
+  <script>
+    /* ============================================================
+       1. HTML5 CANVAS YILDIZ ALANI (STARFIELD) & KAYAN YILDIZLAR
+    ============================================================ */
+    (function initStarfield() {
+      const canvas = document.getElementById('starfield');
+      const ctx = canvas.getContext('2d');
+      let width = 0, height = 0;
+      let stars = [];
+      let shootingStars = [];
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        createStars();
+      }
+
+      function createStars() {
+        const count = Math.min(200, Math.floor((width * height) / 7500));
+        stars = [];
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.5 + 0.3,
+            alpha: Math.random() * 0.8 + 0.2,
+            speed: Math.random() * 0.18 + 0.04,
+            twinkle: Math.random() * 0.02 + 0.005,
+            dir: Math.random() > 0.5 ? 1 : -1
+          });
+        }
+      }
+
+      function maybeSpawnShootingStar() {
+        if (Math.random() < 0.008 && shootingStars.length < 2) {
+          shootingStars.push({
+            x: Math.random() * width * 0.8,
+            y: Math.random() * height * 0.4,
+            len: Math.random() * 90 + 60,
+            speed: Math.random() * 7 + 6,
+            alpha: 1
+          });
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Sabit ve hafifçe hareket eden yıldızlar
+        for (let s of stars) {
+          s.y += s.speed;
+          if (s.y > height) { s.y = 0; s.x = Math.random() * width; }
+          s.alpha += s.twinkle * s.dir;
+          if (s.alpha >= 1 || s.alpha <= 0.15) s.dir *= -1;
+
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha.toFixed(2)})`;
+          ctx.fill();
+        }
+
+        // Kayan yıldızlar
+        maybeSpawnShootingStar();
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const st = shootingStars[i];
+          const grad = ctx.createLinearGradient(st.x, st.y, st.x - st.len, st.y - st.len * 0.5);
+          grad.addColorStop(0, `rgba(34, 211, 238, ${st.alpha})`);
+          grad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(st.x, st.y);
+          ctx.lineTo(st.x - st.len, st.y - st.len * 0.5);
+          ctx.stroke();
+
+          st.x += st.speed;
+          st.y += st.speed * 0.5;
+          st.alpha -= 0.018;
+
+          if (st.alpha <= 0 || st.x > width + st.len || st.y > height + st.len) {
+            shootingStars.splice(i, 1);
+          }
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      draw();
+    })();
+
+    /* ============================================================
+       2. MOBİL MENÜ
+    ============================================================ */
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('icon-open');
+    const iconClose = document.getElementById('icon-close');
+
+    function toggleMenu(forceClose = false) {
+      const isHidden = mobileMenu.classList.contains('hidden');
+      if (forceClose || !isHidden) {
+        mobileMenu.classList.add('hidden');
+        iconOpen.classList.remove('hidden');
+        iconClose.classList.add('hidden');
+      } else {
+        mobileMenu.classList.remove('hidden');
+        iconOpen.classList.add('hidden');
+        iconClose.classList.remove('hidden');
+      }
+    }
+
+    mobileMenuBtn.addEventListener('click', () => toggleMenu());
+    document.querySelectorAll('.mobile-link').forEach(link => {
+      link.addEventListener('click', () => toggleMenu(true));
+    });
+
+    /* ============================================================
+       3. "EN ÇOK MERAK EDİLEN 5 UZAY KONUSU" KARTLARI & MODAL
+    ============================================================ */
+    const topics = [
+      {
+        id: 'kara-delikler',
+        icon: '🕳️',
+        accent: 'from-violet-600/30 to-indigo-900/40',
+        title: 'Kara Delikler',
+        subtitle: 'Işığın bile kaçamadığı yerçekimi devleri ve olay ufku.',
+        description: 'Kara delikler, büyük kütleli yıldızların ömürlerinin sonunda kendi içlerine çökmesiyle oluşan, kütle çekiminin son derece yoğun olduğu uzay bölgeleridir. Olay ufku adı verilen sınırı geçen hiçbir madde veya ışık geri dönemez.',
+        fact: 'Eğer bir kara deliğin içine düşseydiniz, başınız ve ayaklarınız arasındaki yerçekimi farkı nedeniyle "spagettileşme" adı verilen bir etkiyle ince bir ip gibi uzardınız.',
+        stats: [
+          { label: 'Güneş Işığı -> Dünya', value: '8 dk 20 sn' },
+          { label: 'Sagittarius A* Kütlesi', value: '4 Milyon Güneş' },
+          { label: 'İlk Fotoğraf Yılı', value: '2019 (M87*)' }
+        ]
+      },
+      {
+        id: 'evrende-yalniz-miyiz',
+        icon: '👽',
+        accent: 'from-cyan-500/25 to-indigo-900/40',
+        title: 'Evrende Yalnız mıyız?',
+        subtitle: 'Ötegezegenler, yaşanabilir bölge ve yaşam arayışı.',
+        description: 'Bilim insanları bugüne kadar Güneş Sistemi dışında 5.500’den fazla ötegezegen keşfetti. Yıldızların etrafındaki "yaşanabilir bölge"de sıvı su barındırabilecek kayalık dünyalar, Dünya dışı yaşam arayışının merkezinde yer alıyor.',
+        fact: 'Yalnızca Samanyolu galaksisinde 100 milyardan fazla yıldız ve milyarlarca yaşanabilir gezegen adayı bulunduğu tahmin ediliyor.',
+        stats: [
+          { label: 'Keşfedilen Ötegezegen', value: '5.500+' },
+          { label: 'En Yakın Yıldız', value: '4,24 Işık Yılı' },
+          { label: 'Samanyolu Yıldız Sayısı', value: '100-400 Mlr' }
+        ]
+      },
+      {
+        id: 'zamanin-bukulmesi',
+        icon: '⏳',
+        accent: 'from-indigo-500/30 to-violet-900/40',
+        title: 'Zamanın Bükülmesi',
+        subtitle: 'Kütle çekiminin zamanı yavaşlatması ve görelilik.',
+        description: 'Albert Einstein’ın Genel Görelilik Kuramı’na göre zaman evrenin her yerinde aynı hızda akmaz. Güçlü kütle çekim alanlarına yaklaştıkça veya ışık hızına yakın hızlarda hareket ettikçe zaman daha yavaş ilerler.',
+        fact: 'GPS uydularındaki atom saatleri Dünya yüzeyine göre günde yaklaşık 38 mikrosaniye daha hızlı ilerler; bu fark düzeltilmeseydi konumlar her gün 10 km şaşardı.',
+        stats: [
+          { label: 'GPS Zaman Farkı', value: '38 µs / gün' },
+          { label: 'Işık Hızı', value: '299.792 km/sn' },
+          { label: 'Görelilik Kuramı', value: '1915 (Einstein)' }
+        ]
+      },
+      {
+        id: 'karanlik-madde',
+        icon: '🌌',
+        accent: 'from-fuchsia-600/25 to-indigo-950/50',
+        title: 'Karanlık Madde ve Enerji',
+        subtitle: 'Evrenin görünmeyen yaklaşık %95’lik gizemli kısmı.',
+        description: 'Gözlemlediğimiz tüm yıldızlar, gezegenler ve galaksiler evrenin yalnızca %5’ini oluşturur. Kalan %27’si galaksileri bir arada tutan görünmez karanlık madde, %68’i ise evrenin hızlanarak genişlemesine neden olan karanlık enerjidir.',
+        fact: 'Karanlık madde ışık yaymaz, yansıtmaz ve soğurmaz; varlığını yalnızca galaksilerin dönme hızları ve kütle çekimsel mercekleme etkisiyle anlıyoruz.',
+        stats: [
+          { label: 'Normal Madde', value: '~%5' },
+          { label: 'Karanlık Madde', value: '~%27' },
+          { label: 'Karanlık Enerji', value: '~%68' }
+        ]
+      },
+      {
+        id: 'evrenin-sonu',
+        icon: '💥',
+        accent: 'from-cyan-600/25 to-violet-900/40',
+        title: 'Evrenin Sonu ve Genişlemesi',
+        subtitle: 'Büyük Patlama’dan bugüne durmadan genişleyen uzay.',
+        description: '13,8 milyar yıl önce Büyük Patlama (Big Bang) ile başlayan evren o günden beri genişliyor. Uzak galaksiler bizden ışık hızından bile daha hızlı uzaklaşıyor ve bu genişleme karanlık enerjinin etkisiyle giderek ivme kazanıyor.',
+        fact: 'Evrenin geleceği için en güçlü senaryo "Büyük Donma"dır: Trilyonlarca yıl sonra tüm yıldızlar sönecek ve evren soğuk, karanlık bir boşluğa dönüşecektir.',
+        stats: [
+          { label: 'Evrenin Yaşı', value: '13,8 Milyar Yıl' },
+          { label: 'Gözlemlenebilir Çap', value: '93 Mlr Işık Yılı' },
+          { label: 'Genişleme Durumu', value: 'İvmelenerek' }
+        ]
+      }
+    ];
+
+    const topicsGrid = document.getElementById('topics-grid');
+    topics.forEach((topic, idx) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `glass-card rounded-3xl p-6 text-left flex flex-col h-full group ${idx === 4 ? 'md:col-span-2 lg:col-span-1' : ''}`;
+      card.innerHTML = `
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${topic.accent} border border-white/15 flex items-center justify-center text-3xl mb-5 group-hover:scale-110 transition-transform">
+          ${topic.icon}
+        </div>
+        <h3 class="font-display font-bold text-xl text-white mb-2 group-hover:text-cyan-300 transition-colors">${topic.title}</h3>
+        <p class="text-slate-400 text-sm leading-relaxed flex-1">${topic.subtitle}</p>
+        <div class="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-400 group-hover:gap-2.5 transition-all">
+          <span>Detayları İncele</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+          </svg>
+        </div>
+      `;
+      card.addEventListener('click', () => openTopicModal(topic));
+      topicsGrid.appendChild(card);
+    });
+
+    const modal = document.getElementById('topic-modal');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+
+    function openTopicModal(topic) {
+      document.getElementById('modal-icon').className = `w-14 h-14 rounded-2xl bg-gradient-to-br ${topic.accent} flex items-center justify-center text-3xl mb-5 border border-white/15`;
+      document.getElementById('modal-icon').textContent = topic.icon;
+      document.getElementById('modal-title').textContent = topic.title;
+      document.getElementById('modal-subtitle').textContent = topic.subtitle;
+      document.getElementById('modal-description').textContent = topic.description;
+      document.getElementById('modal-fact').textContent = topic.fact;
+
+      const statsEl = document.getElementById('modal-stats');
+      statsEl.innerHTML = topic.stats.map(st => `
+        <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 text-center">
+          <div class="font-display font-bold text-lg text-cyan-300">${st.value}</div>
+          <div class="text-xs text-slate-400 mt-0.5">${st.label}</div>
+        </div>
+      `).join('');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeTopicModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    modalCloseBtn.addEventListener('click', closeTopicModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeTopicModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeTopicModal();
+    });
+
+    /* ============================================================
+       4. UZAY YOLCULUĞU HESAPLAYICI
+    ============================================================ */
+    const LIGHT_YEAR_KM = 9.4607304725808e12;
+    const targets = {
+      moon:      { name: 'Ay', km: 384400, barPercent: 10 },
+      sun:       { name: 'Güneş', km: 149600000, barPercent: 28 },
+      mars:      { name: 'Mars', km: 225000000, barPercent: 40 },
+      jupiter:   { name: 'Jüpiter', km: 778000000, barPercent: 58 },
+      proxima:   { name: 'Proxima Centauri', km: 4.24 * LIGHT_YEAR_KM, barPercent: 80 },
+      andromeda: { name: 'Andromeda Galaksisi', km: 2537000 * LIGHT_YEAR_KM, barPercent: 100 }
+    };
+
+    const vehicles = {
+      car:   { name: 'Araba', kmh: 100 },
+      plane: { name: 'Yolcu Uçağı', kmh: 900 },
+      probe: { name: 'Uzay Sondası', kmh: 60000 },
+      light: { name: 'Işık Hızı', kmh: 299792.458 * 3600 }
+    };
+
+    const targetSelect = document.getElementById('calc-target');
+    const vehicleSelect = document.getElementById('calc-vehicle');
+    const calcResult = document.getElementById('calc-result');
+    const calcSummary = document.getElementById('calc-summary');
+    const calcBar = document.getElementById('calc-bar');
+    const calcBarTarget = document.getElementById('calc-bar-target');
+    const calcDistanceExact = document.getElementById('calc-distance-exact');
+
+    function formatTurkishDuration(hours) {
+      if (hours < 1 / 60) {
+        const secs = hours * 3600;
+        return `${secs.toFixed(2).replace('.', ',')} saniye`;
+      }
+      if (hours < 1) {
+        const mins = Math.floor(hours * 60);
+        const secs = Math.round((hours * 60 - mins) * 60);
+        return secs > 0 ? `${mins} dakika ${secs} saniye` : `${mins} dakika`;
+      }
+      if (hours < 24) {
+        const h = Math.floor(hours);
+        const m = Math.round((hours - h) * 60);
+        return m > 0 ? `${h} saat ${m} dakika` : `${h} saat`;
+      }
+      const days = hours / 24;
+      if (days < 365.25) {
+        const d = Math.floor(days);
+        const h = Math.round((days - d) * 24);
+        return h > 0 ? `${d.toLocaleString('tr-TR')} gün ${h} saat` : `${d.toLocaleString('tr-TR')} gün`;
+      }
+      const years = days / 365.25;
+      if (years < 1000) {
+        return `${years.toFixed(years < 10 ? 1 : 0).replace('.', ',')} yıl`;
+      }
+      if (years < 1e6) {
+        return `${Math.round(years).toLocaleString('tr-TR')} yıl`;
+      }
+      if (years < 1e9) {
+        return `${(years / 1e6).toFixed(2).replace('.', ',')} milyon yıl`;
+      }
+      return `${(years / 1e9).toFixed(2).replace('.', ',')} milyar yıl`;
+    }
+
+    function updateCalculator() {
+      const t = targets[targetSelect.value];
+      const v = vehicles[vehicleSelect.value];
+      const hours = t.km / v.kmh;
+
+      calcResult.textContent = formatTurkishDuration(hours);
+      calcSummary.textContent = `${v.name} hızıyla Dünya'dan ${t.name} hedefine kesintisiz yolculuk yaklaşık olarak bu kadar sürer.`;
+      calcBar.style.width = `${t.barPercent}%`;
+      calcBarTarget.textContent = `🚀 ${t.name}`;
+      calcDistanceExact.textContent = `Yaklaşık mesafe: ${t.km >= 1e12 ? (t.km / LIGHT_YEAR_KM).toLocaleString('tr-TR') + ' ışık yılı' : t.km.toLocaleString('tr-TR') + ' km'}`;
+    }
+
+    targetSelect.addEventListener('change', updateCalculator);
+    vehicleSelect.addEventListener('change', updateCalculator);
+    updateCalculator();
+
+    /* ============================================================
+       5. MİNİ UZAY TESTİ (5 SORU)
+    ============================================================ */
+    const quizData = [
+      {
+        q: 'Güneş’ten çıkan ışığın Dünya’ya ulaşması yaklaşık ne kadar sürer?',
+        options: ['1 dakika 30 saniye', '8 dakika 20 saniye', '25 dakika', '1 saat 12 dakika'],
+        answer: 1,
+        explanation: 'Güneş Dünya’dan yaklaşık 149,6 milyon km uzaklıktadır ve ışık bu mesafeyi saniyede 299.792 km hızla 8 dakika 20 saniyede kat eder.'
+      },
+      {
+        q: 'Evrenin yaklaşık yüzde kaçı karanlık madde ve karanlık enerjiden oluşur?',
+        options: ['%25', '%50', '%75', '%95'],
+        answer: 3,
+        explanation: 'Gözlemlenebilir normal madde evrenin yalnızca %5’idir; geri kalan %27 karanlık madde ve %68 karanlık enerjidir.'
+      },
+      {
+        q: 'Güneş Sistemi’nin en büyük gezegeni hangisidir?',
+        options: ['Satürn', 'Neptün', 'Jüpiter', 'Uranüs'],
+        answer: 2,
+        explanation: 'Jüpiter, içine 1.300’den fazla Dünya sığabilecek kadar devasa bir gaz devidir.'
+      },
+      {
+        q: 'Dünya’ya (Güneş dışında) en yakın yıldız hangisidir?',
+        options: ['Sirius', 'Proxima Centauri', 'Vega', 'Betelgeuse'],
+        answer: 1,
+        explanation: 'Proxima Centauri bizden yaklaşık 4,24 ışık yılı uzaklıkta bulunan bir kırmızı cüce yıldızdır.'
+      },
+      {
+        q: 'Bir kara deliğin ışığın bile kaçamadığı sınırına ne ad verilir?',
+        options: ['Olay Ufku', 'Kızıl Kayma', 'Asteroit Kuşağı', 'Kozmik Ağ'],
+        answer: 0,
+        explanation: 'Olay ufku, kütle çekiminin kaçış hızının ışık hızına ulaştığı geri dönüşsüz sınırdır.'
+      }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+    let answered = false;
+
+    const quizActive = document.getElementById('quiz-active');
+    const quizResult = document.getElementById('quiz-result');
+    const quizCounter = document.getElementById('quiz-counter');
+    const quizScoreLive = document.getElementById('quiz-score-live');
+    const quizProgress = document.getElementById('quiz-progress');
+    const quizQuestion = document.getElementById('quiz-question');
+    const quizOptions = document.getElementById('quiz-options');
+    const quizFeedback = document.getElementById('quiz-feedback');
+    const quizNextBtn = document.getElementById('quiz-next-btn');
+
+    function loadQuestion() {
+      answered = false;
+      const item = quizData[currentQ];
+      quizCounter.textContent = `Soru ${currentQ + 1} / ${quizData.length}`;
+      quizScoreLive.textContent = `Puan: ${score}`;
+      quizProgress.style.width = `${((currentQ + 1) / quizData.length) * 100}%`;
+      quizQuestion.textContent = item.q;
+      quizFeedback.classList.add('hidden');
+      quizNextBtn.classList.add('hidden');
+      quizOptions.innerHTML = '';
+
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full text-left px-5 py-4 rounded-2xl border border-white/12 bg-white/5 text-slate-200 hover:bg-white/10 hover:border-cyan-400/50 transition-all font-medium flex items-center gap-3';
+        btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-xs font-bold text-cyan-300 shrink-0">${String.fromCharCode(65 + idx)}</span><span>${opt}</span>`;
+        btn.addEventListener('click', () => selectAnswer(idx, btn));
+        quizOptions.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(selectedIdx, selectedBtn) {
+      if (answered) return;
+      answered = true;
+      const item = quizData[currentQ];
+      const buttons = quizOptions.querySelectorAll('button');
+      const isCorrect = selectedIdx === item.answer;
+
+      if (isCorrect) {
+        score++;
+        quizScoreLive.textContent = `Puan: ${score}`;
+        selectedBtn.classList.add('border-emerald-400', 'bg-emerald-500/20', 'text-emerald-100');
+        quizFeedback.className = 'mt-6 p-4 rounded-2xl text-sm sm:text-base leading-relaxed border border-emerald-400/40 bg-emerald-500/15 text-emerald-100';
+        quizFeedback.innerHTML = `<strong>Doğru!</strong> ${item.explanation}`;
+      } else {
+        selectedBtn.classList.add('border-rose-400', 'bg-rose-500/20', 'text-rose-100');
+        buttons[item.answer].classList.add('border-emerald-400', 'bg-emerald-500/20', 'text-emerald-100');
+        quizFeedback.className = 'mt-6 p-4 rounded-2xl text-sm sm:text-base leading-relaxed border border-rose-400/40 bg-rose-500/15 text-rose-100';
+        quizFeedback.innerHTML = `<strong>Yanlış.</strong> Doğru cevap <strong>${item.options[item.answer]}</strong>. ${item.explanation}`;
+      }
+
+      buttons.forEach(b => { b.disabled = true; b.classList.add('cursor-default'); });
+      quizFeedback.classList.remove('hidden');
+      quizNextBtn.textContent = currentQ === quizData.length - 1 ? 'Sonucu Gör →' : 'Sonraki Soru →';
+      quizNextBtn.classList.remove('hidden');
+    }
+
+    quizNextBtn.addEventListener('click', () => {
+      if (currentQ < quizData.length - 1) {
+        currentQ++;
+        loadQuestion();
+      } else {
+        showQuizResult();
+      }
+    });
+
+    function showQuizResult() {
+      quizActive.classList.add('hidden');
+      quizResult.classList.remove('hidden');
+      document.getElementById('quiz-final-score').textContent = `${quizData.length} sorudan ${score} doğru`;
+
+      const msgEl = document.getElementById('quiz-final-msg');
+      const badgeEl = document.getElementById('quiz-badge');
+      if (score === 5) {
+        badgeEl.textContent = '🏆';
+        msgEl.textContent = 'Kusursuz! Gerçek bir astrofizik meraklısısın, evrenin sırları senden sorulur.';
+      } else if (score >= 3) {
+        badgeEl.textContent = '🌟';
+        msgEl.textContent = 'Harika iş! Uzay hakkında güçlü bir bilgin var, biraz daha keşifle tam puan alabilirsin.';
+      } else {
+        badgeEl.textContent = '🔭';
+        msgEl.textContent = 'İyi bir başlangıç! Yukarıdaki 5 Büyük Sır bölümüne göz atıp testi tekrar deneyebilirsin.';
+      }
+    }
+
+    document.getElementById('quiz-restart-btn').addEventListener('click', () => {
+      currentQ = 0;
+      score = 0;
+      quizResult.classList.add('hidden');
+      quizActive.classList.remove('hidden');
+      loadQuestion();
+    });
+
+    loadQuestion();
+
+    /* ============================================================
+       6. İLETİŞİM FORMU (SAYFA YENİLEMEDEN GÖNDERİM)
+    ============================================================ */
+    const contactForm = document.getElementById('contact-form');
+    const contactSuccess = document.getElementById('contact-success');
+
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      contactSuccess.classList.remove('hidden');
+      contactForm.reset();
+      setTimeout(() => {
+        contactSuccess.classList.add('hidden');
+      }, 6000);
+    });
+  </script>
+</body>
+</html>
